@@ -152,9 +152,17 @@ async function loadMessages(mine){
   if(mine===run&&Array.isArray(j?.messages))state.fresh=j.messages.filter(m=>m?.text).map(m=>({from:m.from==='mom'?'mom':'friend',text:String(m.text).slice(0,90)}));
 }
 
+const RULES=`<ol class="rules">
+<li>Walk with the arrow keys or WASD, or click a label in the room.</li>
+<li>Press Enter or E next to something to use it.</li>
+<li>Clear all three levels of the assignment, exam prep and group project.</li>
+<li>Submit the assignment by 8:00 PM. The day ends at 10:00 PM.</li>
+<li>Recharge your energy with a nap or coffee before it runs out, so you can finish everything in time.</li>
+<li>Beware: a third cup of coffee will crash your energy.</li>
+<li>Answer your phone, and press Esc to leave a game.</li></ol>`;
 function title(){
   busy=true;
-  modal(`<div class="title-card"><h1>The Overwhelmed Student</h1><div class="art-window"></div><p>One day, one bedroom, and three responsibilities competing for your attention.</p><div class="tutorial"><p><strong>Move:</strong> WASD or arrow keys</p><p><strong>Interact:</strong> ENTER near an object</p><p><strong>Exit:</strong> ESC or Exit activity</p><p><strong>Take a nap or drink coffee to raise your energy. But beware: a third cup will crash you!</strong></p><p>Clear three levels of each task to fill its bar. Finish all three before 10:00 PM. The assignment closes at 8:00 PM, so watch the clock and nap when energy runs low.</p></div><button id="start">Start the day</button></div>`,'title');
+  modal(`<div class="title-card"><h1>The Overwhelmed Student</h1><div class="art-window"></div><p>One day, one bedroom, and three responsibilities competing for your attention.</p><div class="tutorial">${RULES}</div><button id="start">Start the day</button></div>`,'title');
   $('start').onclick=()=>{run++;state=newState();state.used=[];scene.goal=null;busy=false;scene.kid.setPosition(320,310);hud();closeModal();startLabel(false);loadMessages(run);notify('You wake at 8:00 AM. The deadlines feel very real.');beep([392,523])};
 }
 
@@ -251,6 +259,6 @@ async function aiReflect(){
 }
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(activeActivity&&window.activityCancel){window.activityCancel();closeModal();return}if(!$('modal').classList.contains('hide')){closeModal();return}}if(['Enter','e','E',' '].includes(e.key)&&!busy&&!activeActivity&&scene?.near){e.preventDefault();interact(scene.near)}});
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on'};
-$('help').onclick=()=>{busy=true;modal(`<h2>How to play</h2><p>Move with WASD or arrows. Approach furniture and press ENTER. Academic activities have three stages. ESC exits an activity safely.</p><button id="gotIt">Got it</button>`);$('gotIt').onclick=()=>closeModal()};
+$('help').onclick=()=>{busy=true;modal(`<h2>How to play</h2>${RULES}<button id="gotIt">Got it</button>`);$('gotIt').onclick=()=>closeModal()};
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:640,height:360,pixelArt:true,backgroundColor:'#18142a',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:Bedroom,banner:false});
 title();
