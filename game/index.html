@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Overwhelmed Student</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#17142b;--paper:#fff1d6;--gold:#ffd36b;--violet:#6d5a86;--teal:#8fd3c8;--danger:#ff6b70}
+    *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#121025;color:var(--paper);font:700 14px/1.35 Nunito,sans-serif;overflow:hidden}
+    button,input{font:800 14px Nunito,sans-serif}button{cursor:pointer}
+    .game-shell{height:100%;display:grid;grid-template-rows:72px minmax(0,1fr) 54px;background:radial-gradient(circle at 50% 30%,#39305d 0,#18152d 58%,#0d0c1c 100%)}
+    .top-hud{display:grid;grid-template-columns:90px minmax(260px,1fr) 90px;align-items:center;gap:16px;padding:8px 18px;border-bottom:3px solid #59476f;background:#211d3a}
+    .time{font:42px/1 "Jersey 10",monospace;color:var(--gold)}.time small{display:block;font:700 9px Nunito,sans-serif;color:#aaa1c1;margin-top:3px}
+    .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.meter-label{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+    .meter-track{height:12px;background:#0c0b18;border:2px solid #59476f;margin-top:5px}.meter-track i{display:block;height:100%;transition:width .5s}.time-left i{background:#78c8d8}.energy i{background:#80d68a}.stress i{background:#ef9b65}
+    #mute{background:#363055;color:var(--paper);border:2px solid #79658e;padding:8px}
+    .play-area{min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 230px;gap:12px;padding:12px 16px}
+    .scene-column{min-width:0;display:grid;grid-template-rows:minmax(0,1fr) 42px}.frame{min-height:0;border:4px solid #79658e;box-shadow:0 14px 40px #0009;background:#090917;position:relative}
+    #game{position:absolute;inset:0;overflow:hidden}#game canvas{image-rendering:pixelated}
+    .prompt-bar{margin-top:8px;background:#201c38;border-left:5px solid var(--gold);display:flex;align-items:center;padding:0 12px;color:#dcd5cf;font-size:13px}
+    .prompt-bar strong{color:var(--gold);margin-left:5px}
+    .side-panel{background:#25213d;border:3px solid #59476f;padding:13px;overflow:auto}.side-panel h2{font:28px/1 "Jersey 10";margin:0 0 12px;color:var(--gold)}
+    .task-card{padding:9px 0;border-top:1px solid #51496a}.task-title{display:flex;justify-content:space-between;font-size:13px}.task-title b{color:var(--gold)}
+    .task-track{height:10px;background:#100e20;border:2px solid #59476f;margin-top:7px}.task-track i{display:block;height:100%;background:#b99bd9;transition:width .45s}
+    .stage-dots{display:flex;gap:5px;margin-top:7px}.stage-dots span{height:5px;flex:1;background:#45405d}.stage-dots span.done{background:var(--teal)}
+    .bottom-bar{display:flex;align-items:center;gap:8px;padding:6px 16px;border-top:2px solid #59476f;background:#1c1932}.bottom-bar #notification{flex:1;opacity:.9}.bottom-bar button{background:#3a3158;color:var(--paper);border:2px solid #79658e;padding:5px 9px}
+    #modal{position:fixed;inset:0;z-index:50;background:#0d0c20d9;display:flex;padding:18px}.hide{display:none!important}.card{margin:auto;width:min(760px,94vw);max-height:92vh;overflow:auto;background:#292443;border:4px solid var(--gold);padding:22px;box-shadow:12px 12px 0 #0008}
+    .card h1,.card h2{font-family:"Jersey 10",monospace;font-weight:400;color:var(--gold);margin:0 0 10px}.card h1{font-size:52px}.card h2{font-size:38px}.card button{background:var(--gold);color:#241a30;border:0;border-bottom:4px solid #9c6d31;padding:9px 14px;margin:5px 5px 5px 0}
+    .activity-shell{width:min(900px,96vw);height:min(650px,94vh)}.activity-top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #5c5079;padding-bottom:10px}.activity-top h2{margin:0}.activity-top button{background:#40375e;color:var(--paper);border:2px solid #79658e}
+    .activity-body{padding-top:16px}.activity-body p{margin:6px 0}.option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.option-grid button,.choice-list button{width:100%;text-align:left;background:#40375e!important;color:var(--paper)!important;border:2px solid #79658e!important;border-bottom-width:4px!important}
+    .choice-list{display:grid;gap:8px}.choice-list button.correct{background:#397a55!important}.choice-list button.wrong{background:#8c3744!important}
+    .word-bank{display:flex;flex-wrap:wrap;gap:8px}.word-bank button{background:#40375e!important;color:var(--paper)!important}
+    .timer{height:8px;background:#121025;margin:12px 0}.timer i{display:block;height:100%;background:var(--teal);transition:width .1s linear}
+    .title-card{text-align:center}.title-card p{max-width:590px;margin:12px auto}.title-card .tutorial{max-width:610px;margin:18px auto;text-align:left;border-left:4px solid var(--teal);padding:10px 16px}
+    .art-window{height:100px;margin:10px 0;border:3px solid #79658e;background:linear-gradient(#83c5da 0 55%,#da9a64 55% 62%,#51416d 62%)}
+    @media(max-width:850px){body{overflow:auto}.game-shell{min-height:720px}.play-area{grid-template-columns:1fr 180px}.top-hud{grid-template-columns:70px 1fr 70px}.meters{gap:8px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    /* adventure-game skin */
+    body,.game-shell{background:#2a0c28}.top-hud,.bottom-bar,.side-panel{background:#43123a;border-color:#8c3a6e}.frame{border-color:#c9973f}
+    #help,#mute{background:#2a0c28;color:#fff;border:3px solid #e8e0d0;border-radius:6px;font-family:"Jersey 10",monospace;font-size:20px;text-transform:uppercase}
+    .card{background:#43123a}.activity-body button,.activity-body input{margin:4px;padding:9px 12px}.activity-body .wide{display:block;width:100%;text-align:left}.activity-body input{display:block;width:100%}.activity-body button:disabled{opacity:.5}
+    .jigsaw{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(330px,70vw);margin:auto}.activity-body .jigsaw button{aspect-ratio:1;margin:0;padding:0;border:0;background-size:300% 300%;image-rendering:pixelated}.activity-body .jigsaw .picked{outline:4px solid #fff;z-index:1}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(400px,80vw);margin:auto}.activity-body .cards button{aspect-ratio:1;margin:0;background:#3c3a4a;border:3px solid #6d6a80}.cards canvas{width:100%;image-rendering:pixelated;visibility:hidden}.activity-body .cards .up{background:#2a78a8}.cards .up canvas{visibility:visible}
+    .scene-column{grid-template-rows:minmax(0,1fr) 42px auto}.tips{margin-top:6px;padding:5px 12px;background:#43123a;border-left:5px solid #ef9b65;color:#ffe3c2;font-size:13px}
+    .top-hud{grid-template-columns:170px minmax(240px,1fr) 90px}.time{font-size:36px;white-space:nowrap}
+    #deadline{padding:8px;border:2px solid #8c3a6e}#deadline.urgent{background:#a5253f;border-color:#fff;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.55}}
+    .phone .card{width:min(320px,92vw);background:#111;border:8px solid #333;border-radius:28px;text-align:center}.msg{background:#fff;color:#17142b;border-radius:12px;padding:6px 14px;margin-bottom:8px}.msg h3{margin:4px 0}.phone .card button{display:block;width:100%;margin:8px 0 0}
+    #ai{margin-left:auto;margin-right:12px;padding:4px 10px;border:2px solid #79658e;font-size:12px}#ai.live{background:#2f7d4f;border-color:#8fe3a8}
+    .catch{display:block;width:100%;max-width:520px;margin:auto;touch-action:none}
+    .confetti{position:fixed;top:-12px;width:8px;height:12px;animation:fall 2.4s linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+    .celebrate .card,.anim .card{text-align:center;width:min(440px,92vw)}
+    .mugbox{position:relative;height:170px}.mug{position:absolute;bottom:20px;left:calc(50% - 40px);width:80px;height:80px;border:6px solid #f4e9cd;border-top:0;border-radius:0 0 16px 16px;overflow:hidden}.mug i{position:absolute;bottom:0;width:100%;height:0;background:#6b3b2b;animation:fill 1.2s forwards}@keyframes fill{to{height:85%}}
+    .stream{position:absolute;left:calc(50% - 4px);top:0;width:8px;height:140px;background:#8a4a32;animation:pour 1.2s forwards}@keyframes pour{90%{opacity:1}to{opacity:0}}
+    .mugbox s{position:absolute;left:0;right:0;top:36px;font-size:28px;text-decoration:none;animation:steam 1s 1.1s infinite alternate both}@keyframes steam{from{opacity:0;transform:translateY(12px)}to{opacity:.8;transform:none}}
+    .crash{animation:wobble .25s 1s infinite alternate}@keyframes wobble{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="top-hud">
+      <div class="time"><span id="clock">8:00 AM</span><small>DAY TIME</small></div>
+      <div class="meters">
+        <div class="meter time-left"><div class="meter-label"><span>Time left</span><b id="timeLeft">16h</b></div><div class="meter-track"><i id="timeBar" style="width:100%"></i></div></div>
+        <div class="meter energy"><div class="meter-label"><span>Energy</span><b id="energyValue">75</b></div><div class="meter-track"><i id="energyBar" style="width:75%"></i></div></div>
+        <div class="meter stress"><div class="meter-label"><span>Stress</span><b id="stressValue">30</b></div><div class="meter-track"><i id="stressBar" style="width:30%"></i></div></div>
+      </div>
+      <button id="mute">Sound on</button>
+    </header>
+    <section class="play-area">
+      <div class="scene-column">
+        <div class="frame"><div id="game"></div></div>
+        <div class="prompt-bar" id="prompt">Walk with arrows or WASD, or click a label</div>
+        <div class="tips">Low energy? Take a nap or drink coffee. Beware: a third cup will crash you!</div>
+      </div>
+      <aside class="side-panel">
+        <h2>Today</h2>
+        <div id="progress"></div><p id="deadline"></p>
+      </aside>
+    </section>
+    <footer class="bottom-bar"><div id="notification">The room is quiet. You have a long day ahead.</div><span id="ai">AI: waiting</span><button id="help">How to play</button></footer>
+  </main>
+  <div id="modal" class="hide"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
